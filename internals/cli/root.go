@@ -1,8 +1,10 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/ixismail/nukeport/internals/colors"
 	"github.com/ixismail/nukeport/internals/nuker"
@@ -21,39 +23,81 @@ const (
 
 func Run(args []string) {
 
-	if len(args) >= 2 && (args[1] == "-h" || args[1] == "--help") {
+	opts, err := parseArgs(args)
+
+	if opts.help {
 		printHelp()
 		os.Exit(0)
 	}
 
-	if len(args) >= 2 && (args[1] == "-v" || args[1] == "--version") {
+	if opts.version {
 		fmt.Printf("%sNukeport%s version %s\n", colors.Cyan, colors.Reset, Version)
 		os.Exit(0)
 	}
 
-	if len(args) < 3 || args[1] != "port" {
-		fmt.Printf("%s[ERROR]%s Invalid command.\n", colors.Red, colors.Reset)
+	if err != nil {
+		fmt.Printf("%s[ERROR]%s %v\n", colors.Red, colors.Reset, err)
 		fmt.Printf("Run 'nukeport --help' for usage.\n")
 		os.Exit(ExitUsage)
 	}
 
-	port := args[2]
+	fmt.Printf("%s[*]%s Target locked: Port %s\n", colors.Cyan, colors.Reset, opts.port)
 
-	if port == "-h" || port == "--help" {
-		printHelp()
-		os.Exit(0)
+	os.Exit(exitCode(nuker.Nuke(opts.port, opts.yes)))
+}
+
+// options is what the user asked for on the command line
+type options struct {
+	help    bool
+	version bool
+	yes     bool // skip the confirmation prompt
+	port    string
+}
+
+// parseArgs reads the command line (args[0] is the program name).
+// Flags may appear anywhere, so both 'nukeport -y port 80' and 'nukeport port 80 --yes' work.
+// The rest must be exactly: port <number>.
+func parseArgs(args []string) (options, error) {
+	var opts options
+	var positional []string
+	var unknownFlag string
+
+	for _, arg := range args[1:] {
+		switch arg {
+		case "-h", "--help":
+			opts.help = true
+		case "-v", "--version":
+			opts.version = true
+		case "-y", "--yes":
+			opts.yes = true
+		default:
+			if strings.HasPrefix(arg, "-") && unknownFlag == "" {
+				unknownFlag = arg
+				continue
+			}
+			positional = append(positional, arg)
+		}
 	}
 
-	// Only one port is supported, so don't silently ignore anything after it
-	if len(args) > 3 {
-		fmt.Printf("%s[ERROR]%s Too many arguments: only one port can be nuked at a time.\n", colors.Red, colors.Reset)
-		fmt.Printf("Run 'nukeport --help' for usage.\n")
-		os.Exit(ExitUsage)
+	// --help and --version win over everything else, as before
+	if opts.help || opts.version {
+		return opts, nil
 	}
 
-	fmt.Printf("%s[*]%s Target locked: Port %s\n", colors.Cyan, colors.Reset, port)
+	switch {
+	case unknownFlag != "":
+		return opts, fmt.Errorf("Unknown flag: %s", unknownFlag)
+	case len(positional) == 0 || positional[0] != "port":
+		return opts, errors.New("Invalid command.")
+	case len(positional) == 1:
+		return opts, errors.New("Missing port number.")
+	case len(positional) > 2:
+		// Only one port is supported, so don't silently ignore anything after it
+		return opts, errors.New("Too many arguments: only one port can be nuked at a time.")
+	}
 
-	os.Exit(exitCode(nuker.Nuke(port)))
+	opts.port = positional[1]
+	return opts, nil
 }
 
 // exitCode turns the result of a nuke attempt into the process exit code

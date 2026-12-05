@@ -24,19 +24,21 @@ const (
 	Cancelled
 )
 
-func Nuke(port string) Result {
+// Nuke stops whatever is listening on port. With assumeYes it doesn't ask for confirmation,
+// so it can run in scripts.
+func Nuke(port string, assumeYes bool) Result {
 	osType := runtime.GOOS
 
 	switch osType {
 	case "windows":
 		fmt.Printf("%s[*]%s OS Detected: 💻 Windows\n", colors.Cyan, colors.Reset)
-		return NukeWindows(port)
+		return NukeWindows(port, assumeYes)
 	case "darwin":
 		fmt.Printf("%s[*]%s OS Detected: 🍎 macOS\n", colors.Cyan, colors.Reset)
-		return NukeMac(port)
+		return NukeMac(port, assumeYes)
 	case "linux":
 		fmt.Printf("%s[*]%s OS Detected: 🐧 Linux\n", colors.Cyan, colors.Reset)
-		return NukeLinux(port)
+		return NukeLinux(port, assumeYes)
 	default:
 		fmt.Printf("%s[ERROR]%s Unsupported OS -> %s\n", colors.Red, colors.Reset, osType)
 		return Failed
@@ -45,7 +47,13 @@ func Nuke(port string) Result {
 
 // askForConfirmation asks before killing. The default is No: only "y" or "yes" confirms,
 // and pressing Enter (or closed input, as in a script) cancels.
-func askForConfirmation(port string, pid string) bool {
+// With assumeYes (the --yes flag) it only reports what it found and confirms without asking.
+func askForConfirmation(port string, pid string, assumeYes bool) bool {
+
+	if assumeYes {
+		fmt.Printf("%s[*]%s Found Process ID %s holding port %s. Stopping it (--yes).\n", colors.Yellow, colors.Reset, pid, port)
+		return true
+	}
 
 	fmt.Printf("%s[?]%s Found Process ID %s holding port %s. Kill it? [y/N]: ", colors.Yellow, colors.Reset, pid, port)
 

@@ -11,7 +11,7 @@ import (
 	"github.com/ixismail/nukeport/internals/colors"
 )
 
-func NukeLinux(port string) Result {
+func NukeLinux(port string, assumeYes bool) Result {
 
 	// Look up only the processes LISTENING on the port. We don't use 'fuser' here,
 	// because it returns every process using the port, including clients connected to it.
@@ -36,7 +36,7 @@ func NukeLinux(port string) Result {
 		return notFound(port)
 	}
 
-	if !askForConfirmation(port, strings.Join(pids, ", ")) {
+	if !askForConfirmation(port, strings.Join(pids, ", "), assumeYes) {
 		return cancelled()
 	}
 

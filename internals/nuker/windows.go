@@ -8,7 +8,7 @@ import (
 	"github.com/ixismail/nukeport/internals/colors"
 )
 
-func NukeWindows(port string) Result {
+func NukeWindows(port string, assumeYes bool) Result {
 
 	// List every active connection with its owning PID using the Windows 'netstat' command.
 	// We filter the output ourselves instead of piping it through 'findstr', because
@@ -27,7 +27,7 @@ func NukeWindows(port string) Result {
 		return notFound(port)
 	}
 
-	if !askForConfirmation(port, pid) {
+	if !askForConfirmation(port, pid, assumeYes) {
 		return cancelled()
 	}
 

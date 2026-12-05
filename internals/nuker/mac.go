@@ -10,7 +10,7 @@ import (
 	"github.com/ixismail/nukeport/internals/colors"
 )
 
-func NukeMac(port string) Result {
+func NukeMac(port string, assumeYes bool) Result {
 
 	// Search for the port using 'lsof'
 	// -i tcp:<port> targets the specific port
@@ -35,7 +35,7 @@ func NukeMac(port string) Result {
 
 	// Several processes can listen on the same port (for example a server and its forked workers),
 	// so ask once for all of them
-	if !askForConfirmation(port, strings.Join(pids, ", ")) {
+	if !askForConfirmation(port, strings.Join(pids, ", "), assumeYes) {
 		return cancelled()
 	}
 
