@@ -35,7 +35,12 @@ func NukeMac(port string) {
 		return
 	}
 
-	// Kill each process on its own, so one failure doesn't hide the others
+	killPIDs(pids)
+}
+
+// killPIDs sends 'kill -9' to each process on its own (used on macOS and Linux),
+// so one failure doesn't stop the others from being killed.
+func killPIDs(pids []string) {
 	for _, pid := range pids {
 		killCmd := exec.Command("kill", "-9", pid)
 		killErr := killCmd.Run()
