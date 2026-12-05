@@ -10,30 +10,18 @@ import (
 
 func NukeWindows(port string) {
 
-	// Search for the port using the Windows 'netstat' command
-	cmd := exec.Command("cmd", "/c", fmt.Sprintf("netstat -ano | findstr :%s", port))
-	output, err := cmd.CombinedOutput()
+	// List every active connection with its owning PID using the Windows 'netstat' command.
+	// We filter the output ourselves instead of piping it through 'findstr', because
+	// 'findstr :80' is a substring match that also hits ports like 8080 and 8000.
+	cmd := exec.Command("netstat", "-ano")
+	output, err := cmd.Output()
 
 	if err != nil || len(output) == 0 {
 		fmt.Printf("%s[*]%s No active process found running on port %s.\n", colors.Cyan, colors.Reset, port)
 		return
 	}
 
-	// Split up the output text to find the exact Process ID (PID)
-	lines := strings.Split(string(output), "\n")
-	var pid string
-
-	for _, line := range lines {
-		// Only want the process that is actively "LISTENING"
-		if strings.Contains(line, "LISTENING") {
-			// fields splits the line by spaces. The PID is always the last item on a Windows netstat line.
-			fields := strings.Fields(line)
-			if len(fields) >= 5 {
-				pid = fields[len(fields)-1] 
-				break
-			}
-		}
-	}
+	pid := findListeningPID(string(output), port)
 
 	if pid == "" {
 		fmt.Printf("%s[*]%s No listening process found on port %s.\n", colors.Cyan, colors.Reset, port)
@@ -55,4 +43,39 @@ func NukeWindows(port string) {
 	}
 
 	fmt.Printf("%s[*]%s BOOM! Process %s nuked successfully.\n", colors.Green, colors.Reset, pid)
+}
+
+// findListeningPID returns the PID of the process LISTENING on exactly the given port,
+// or "" if there is none.
+//
+// A Windows netstat TCP line looks like:
+//
+//	TCP    0.0.0.0:8080           0.0.0.0:0              LISTENING       1234
+//	TCP    [::]:8080              [::]:0                 LISTENING       1234
+//
+// so the fields are: protocol, local address, foreign address, state, PID.
+func findListeningPID(netstatOutput string, port string) string {
+	for _, line := range strings.Split(netstatOutput, "\n") {
+		fields := strings.Fields(line)
+
+		// Only TCP lines have a state column, and we only want the process that is actively "LISTENING"
+		if len(fields) != 5 || fields[0] != "TCP" || fields[3] != "LISTENING" {
+			continue
+		}
+
+		// The port is everything after the last ':' in the local address.
+		// Using the last ':' also handles IPv6 addresses such as [::]:8080.
+		localAddress := fields[1]
+		separator := strings.LastIndex(localAddress, ":")
+		if separator == -1 {
+			continue
+		}
+
+		// Compare the whole port number, so 80 never matches 8080 or 8000
+		if localAddress[separator+1:] == port {
+			return fields[4]
+		}
+	}
+
+	return ""
 }
