@@ -1,6 +1,7 @@
 package nuker
 
 import (
+	"errors"
 	"fmt"
 	"os/exec"
 	"strconv"
@@ -9,7 +10,7 @@ import (
 	"github.com/ixismail/nukeport/internals/colors"
 )
 
-func NukeMac(port string) {
+func NukeMac(port string) Result {
 
 	// Search for the port using 'lsof'
 	// -i tcp:<port> targets the specific port
@@ -20,38 +21,47 @@ func NukeMac(port string) {
 	// Read only standard output, so warnings lsof prints on standard error
 	// never get mixed into the Process IDs. lsof exits with 1 when nothing matches,
 	// so we decide based on what it printed rather than on the error.
-	output, _ := cmd.Output()
+	output, err := cmd.Output()
+	if errors.Is(err, exec.ErrNotFound) {
+		fmt.Printf("%s[ERROR]%s nukeport needs 'lsof' installed to find processes on macOS\n", colors.Red, colors.Reset)
+		return Failed
+	}
+
 	pids := parsePIDs(string(output))
 
 	if len(pids) == 0 {
-		fmt.Printf("%s[*]%s No listening process found on port %s.\n", colors.Cyan, colors.Reset, port)
-		return
+		return notFound(port)
 	}
 
 	// Several processes can listen on the same port (for example a server and its forked workers),
 	// so ask once for all of them
 	if !askForConfirmation(port, strings.Join(pids, ", ")) {
-		fmt.Printf("%s[*]%s Operation cancelled by user.\n", colors.Cyan, colors.Reset)
-		return
+		return cancelled()
 	}
 
-	killPIDs(pids)
+	return killPIDs(pids)
 }
 
 // killPIDs sends 'kill -9' to each process on its own (used on macOS and Linux),
 // so one failure doesn't stop the others from being killed.
-func killPIDs(pids []string) {
+// It returns Killed only if every process was killed.
+func killPIDs(pids []string) Result {
+	result := Killed
+
 	for _, pid := range pids {
 		killCmd := exec.Command("kill", "-9", pid)
 		killErr := killCmd.Run()
 
 		if killErr != nil {
 			fmt.Printf("%s[ERROR]%s Failed to kill PID %s. You may need sudo permissions.\n", colors.Red, colors.Reset, pid)
+			result = Failed
 			continue
 		}
 
 		fmt.Printf("%s[*]%s BOOM! Process %s nuked successfully.\n", colors.Green, colors.Reset, pid)
 	}
+
+	return result
 }
 
 // parsePIDs turns 'lsof -t' output (one Process ID per line) into a list of unique PIDs.

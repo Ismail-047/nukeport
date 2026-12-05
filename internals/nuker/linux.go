@@ -11,7 +11,7 @@ import (
 	"github.com/ixismail/nukeport/internals/colors"
 )
 
-func NukeLinux(port string) {
+func NukeLinux(port string) Result {
 
 	// Look up only the processes LISTENING on the port. We don't use 'fuser' here,
 	// because it returns every process using the port, including clients connected to it.
@@ -19,7 +19,7 @@ func NukeLinux(port string) {
 
 	if err != nil {
 		fmt.Printf("%s[ERROR]%s %v\n", colors.Red, colors.Reset, err)
-		return
+		return Failed
 	}
 
 	if len(pids) == 0 {
@@ -31,18 +31,16 @@ func NukeLinux(port string) {
 			} else {
 				fmt.Printf("%s[ERROR]%s Something is listening on port %s, but it belongs to another user. Try again with sudo.\n", colors.Red, colors.Reset, port)
 			}
-			return
+			return Failed
 		}
-		fmt.Printf("%s[*]%s No listening process found on port %s.\n", colors.Cyan, colors.Reset, port)
-		return
+		return notFound(port)
 	}
 
 	if !askForConfirmation(port, strings.Join(pids, ", ")) {
-		fmt.Printf("%s[*]%s Operation cancelled by user.\n", colors.Cyan, colors.Reset)
-		return
+		return cancelled()
 	}
 
-	killPIDs(pids)
+	return killPIDs(pids)
 }
 
 // findLinuxListeners returns the PIDs listening on the given TCP port.

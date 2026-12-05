@@ -8,7 +8,7 @@ import (
 	"github.com/ixismail/nukeport/internals/colors"
 )
 
-func NukeWindows(port string) {
+func NukeWindows(port string) Result {
 
 	// List every active connection with its owning PID using the Windows 'netstat' command.
 	// We filter the output ourselves instead of piping it through 'findstr', because
@@ -16,21 +16,19 @@ func NukeWindows(port string) {
 	cmd := exec.Command("netstat", "-ano")
 	output, err := cmd.Output()
 
-	if err != nil || len(output) == 0 {
-		fmt.Printf("%s[*]%s No active process found running on port %s.\n", colors.Cyan, colors.Reset, port)
-		return
+	if err != nil {
+		fmt.Printf("%s[ERROR]%s Could not run netstat to look up port %s: %v\n", colors.Red, colors.Reset, port, err)
+		return Failed
 	}
 
 	pid := findListeningPID(string(output), port)
 
 	if pid == "" {
-		fmt.Printf("%s[*]%s No listening process found on port %s.\n", colors.Cyan, colors.Reset, port)
-		return
+		return notFound(port)
 	}
 
 	if !askForConfirmation(port, pid) {
-		fmt.Printf("%s[*]%s Operation cancelled by user.\n", colors.Cyan, colors.Reset)
-		return
+		return cancelled()
 	}
 
 	// Kill the process using Windows 'taskkill'
@@ -39,10 +37,11 @@ func NukeWindows(port string) {
 
 	if killErr != nil {
 		fmt.Printf("%s[ERROR]%s Failed to kill PID %s. You might need to run your terminal as Administrator.\n", colors.Red, colors.Reset, pid)
-		return
+		return Failed
 	}
 
 	fmt.Printf("%s[*]%s BOOM! Process %s nuked successfully.\n", colors.Green, colors.Reset, pid)
+	return Killed
 }
 
 // findListeningPID returns the PID of the process LISTENING on exactly the given port,
