@@ -3,7 +3,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/ixismail/nukeport/internals/nuker"
+	"github.com/ixismail/nukeport/internal/nuker"
 )
 
 func TestParseArgs(t *testing.T) {

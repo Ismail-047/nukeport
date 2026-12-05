@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ixismail/nukeport/internals/colors"
+	"github.com/ixismail/nukeport/internal/colors"
 )
 
-func NukeMac(port string, assumeYes bool) Result {
+func nukeMac(port string, assumeYes bool) Result {
 
 	// Search for the port using 'lsof'
 	// -i tcp:<port> targets the specific port

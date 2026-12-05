@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/ixismail/nukeport/internals/cli"
+	"github.com/ixismail/nukeport/internal/cli"
 )
 
 func main() {

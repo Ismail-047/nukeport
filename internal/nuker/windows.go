@@ -5,10 +5,10 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/ixismail/nukeport/internals/colors"
+	"github.com/ixismail/nukeport/internal/colors"
 )
 
-func NukeWindows(port string, assumeYes bool) Result {
+func nukeWindows(port string, assumeYes bool) Result {
 
 	// List every active connection with its owning PID using the Windows 'netstat' command.
 	// We filter the output ourselves instead of piping it through 'findstr', because

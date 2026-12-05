@@ -3,7 +3,7 @@ package cli
 import (
 	"fmt"
 
-	"github.com/ixismail/nukeport/internals/colors"
+	"github.com/ixismail/nukeport/internal/colors"
 )
 
 func printHelp() {

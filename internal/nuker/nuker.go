@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/ixismail/nukeport/internals/colors"
+	"github.com/ixismail/nukeport/internal/colors"
 )
 
 // Result tells the caller how a nuke attempt ended, so the CLI can turn it into an exit code
@@ -32,13 +32,13 @@ func Nuke(port string, assumeYes bool) Result {
 	switch osType {
 	case "windows":
 		fmt.Printf("%s[*]%s OS Detected: 💻 Windows\n", colors.Cyan, colors.Reset)
-		return NukeWindows(port, assumeYes)
+		return nukeWindows(port, assumeYes)
 	case "darwin":
 		fmt.Printf("%s[*]%s OS Detected: 🍎 macOS\n", colors.Cyan, colors.Reset)
-		return NukeMac(port, assumeYes)
+		return nukeMac(port, assumeYes)
 	case "linux":
 		fmt.Printf("%s[*]%s OS Detected: 🐧 Linux\n", colors.Cyan, colors.Reset)
-		return NukeLinux(port, assumeYes)
+		return nukeLinux(port, assumeYes)
 	default:
 		fmt.Printf("%s[ERROR]%s Unsupported OS -> %s\n", colors.Red, colors.Reset, osType)
 		return Failed

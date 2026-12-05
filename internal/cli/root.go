@@ -6,8 +6,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/ixismail/nukeport/internals/colors"
-	"github.com/ixismail/nukeport/internals/nuker"
+	"github.com/ixismail/nukeport/internal/colors"
+	"github.com/ixismail/nukeport/internal/nuker"
 )
 
 const Version = "1.0.0"

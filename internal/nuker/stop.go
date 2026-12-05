@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ixismail/nukeport/internals/colors"
+	"github.com/ixismail/nukeport/internal/colors"
 )
 
 // gracePeriod is how long a process gets to shut down after a normal stop request
@@ -124,18 +124,24 @@ func isZombie(pid int) bool {
 		return false
 	}
 
-	// /proc/<pid>/stat looks like "1234 (process name) S ...". The state letter comes
-	// right after the closing parenthesis; the name itself may contain spaces or ')'.
 	data, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid))
 	if err != nil {
 		return false
 	}
-	stat := string(data)
+	return procState(string(data)) == 'Z'
+}
+
+// procState returns the state letter (R, S, Z, ...) from the contents of /proc/<pid>/stat,
+// or 0 if it can't be found.
+//
+// The file looks like "1234 (process name) S ...". The state letter comes right after the
+// last closing parenthesis, because the name itself may contain spaces or ')'.
+func procState(stat string) byte {
 	end := strings.LastIndex(stat, ")")
 	if end == -1 || end+2 >= len(stat) {
-		return false
+		return 0
 	}
-	return stat[end+2] == 'Z'
+	return stat[end+2]
 }
 
 // stopWindowsPID stops a process on Windows. It first runs 'taskkill' without /F, which asks

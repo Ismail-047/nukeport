@@ -8,10 +8,10 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/ixismail/nukeport/internals/colors"
+	"github.com/ixismail/nukeport/internal/colors"
 )
 
-func NukeLinux(port string, assumeYes bool) Result {
+func nukeLinux(port string, assumeYes bool) Result {
 
 	// Look up only the processes LISTENING on the port. We don't use 'fuser' here,
 	// because it returns every process using the port, including clients connected to it.

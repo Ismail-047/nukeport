@@ -1,0 +1,11 @@
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                                                            
+LISTEN 0      128          0.0.0.0:8000      0.0.0.0:*    users:(("python3",pid=425,fd=3),("python3",pid=424,fd=3),("python3",pid=423,fd=3))
+LISTEN 0      128          0.0.0.0:8080      0.0.0.0:*    users:(("python3",pid=422,fd=3))                                                  
+LISTEN 0      128          0.0.0.0:9000      0.0.0.0:*    users:(("python3",pid=419,fd=3))                                                  
+LISTEN 0      128          0.0.0.0:80        0.0.0.0:*    users:(("python3",pid=412,fd=3))                                                  
+LISTEN 0      128          0.0.0.0:3000      0.0.0.0:*    users:(("my (dev",pid=421,fd=3))                                                  
+LISTEN 0      128             [::]:8000         [::]:*    users:(("python3",pid=425,fd=4),("python3",pid=424,fd=4),("python3",pid=423,fd=4))
+LISTEN 0      128             [::]:8080         [::]:*    users:(("python3",pid=422,fd=4))                                                  
+LISTEN 0      128             [::]:9000         [::]:*    users:(("python3",pid=419,fd=4))                                                  
+LISTEN 0      128             [::]:80           [::]:*    users:(("python3",pid=412,fd=4))                                                  
+LISTEN 0      128             [::]:3000         [::]:*    users:(("my (dev",pid=421,fd=4))                                                  
