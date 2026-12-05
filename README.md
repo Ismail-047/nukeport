@@ -1,0 +1,129 @@
+# Nukeport
+
+[![CI](https://github.com/ixismail/nukeport/actions/workflows/ci.yml/badge.svg)](https://github.com/ixismail/nukeport/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**`nuke` frees a TCP port.** It finds the process listening on the port, asks you to confirm, and stops it: gently first, and by force only if it won't exit.
+
+It's for the moment a dev server won't start because the port is taken (`EADDRINUSE`, "address already in use"). It works the same way on Windows, macOS and Linux, with no dependencies beyond tools the OS already ships.
+
+```console
+$ nuke port 3000
+[*] Target locked: Port 3000
+[*] OS Detected: 🐧 Linux
+[?] Found Process ID 48211 holding port 3000. Kill it? [y/N]: y
+[*] Asked to shut down, waiting up to 3s...
+[*] BOOM! Process 48211 shut down cleanly.
+```
+
+## Installation
+
+You need [Go](https://go.dev/dl/) 1.25 or newer.
+
+```sh
+go install github.com/ixismail/nukeport/cmd/nuke@latest
+```
+
+This puts `nuke` (or `nuke.exe` on Windows) in Go's bin folder. If your shell says `nuke: command not found`, add that folder to your `PATH`:
+
+```sh
+go env GOPATH   # the binary is in the "bin" folder inside this path
+```
+
+### Build from source
+
+```sh
+git clone https://github.com/ixismail/nukeport.git
+cd nukeport
+go build -o bin/ ./cmd/nuke
+```
+
+## Usage
+
+```sh
+nuke port <port> [--yes]
+nuke --help | --version
+```
+
+| Flag | What it does |
+|---|---|
+| `-y`, `--yes` | Don't ask for confirmation. Use this in scripts. |
+| `-h`, `--help` | Show help. |
+| `-v`, `--version` | Show the version. |
+
+Flags can go anywhere: `nuke port 3000 --yes` and `nuke -y port 3000` both work.
+
+### Examples
+
+Free port 3000, with a confirmation prompt:
+
+```sh
+nuke port 3000
+```
+
+The prompt defaults to **No**: only `y` or `yes` stops the process. Pressing Enter cancels.
+
+Free port 8080 without asking, for example before starting a dev server:
+
+```sh
+nuke port 8080 --yes
+```
+
+### Exit codes
+
+Scripts can tell exactly what happened:
+
+| Code | Meaning |
+|---|---|
+| `0` | Every process on the port was stopped. |
+| `1` | Something failed: a process couldn't be stopped, a lookup tool is missing, or the OS is unsupported. |
+| `2` | The command was used incorrectly. |
+| `3` | Nothing is listening on the port. |
+| `4` | Cancelled at the prompt. |
+
+To treat "already free" as success in a script:
+
+```sh
+nuke port 3000 --yes
+case $? in
+  0|3) ;;          # stopped, or nothing was running
+  *) exit 1 ;;
+esac
+```
+
+## How it works
+
+`nuke` looks up only the processes **listening** on the port. Programs that are merely connected to it, such as a browser talking to your dev server, are left alone. The port must match exactly: `nuke port 80` never touches port 8080 or 8000.
+
+| | Finds the process with | Asks it to stop with | Forces it with |
+|---|---|---|---|
+| **Windows** | `netstat -ano` | `taskkill` | `taskkill /F` |
+| **macOS** | `lsof` | `SIGTERM` | `SIGKILL` |
+| **Linux** | `ss` (falls back to `lsof`) | `SIGTERM` | `SIGKILL` |
+
+A process gets 3 seconds to shut down after the stop request. Only then is it force-killed. If several processes share the port, for example a server and its worker processes, `nuke` stops all of them, and they share the same 3 seconds.
+
+## Limitations
+
+- **TCP only.** UDP ports aren't supported.
+- **Console programs on Windows are force-killed straight away.** Windows can only ask a program with a window to close. Most dev servers (Node, Python, `go run`) have none, so they're stopped with `taskkill /F`.
+- **Windows must be in English.** `nuke` reads the `LISTENING` state from `netstat`, and Windows translates that word.
+- **Other users' processes need admin rights.** Use `sudo` on macOS and Linux, or an Administrator terminal on Windows.
+
+## Troubleshooting
+
+**`An Application Control policy has blocked this file` or `Permission denied` on Windows.** Smart App Control blocks programs you built yourself, because they aren't signed. You can turn it off under *Windows Security → App & browser control → Smart App Control*.
+
+**`Something is listening on port 80, but it belongs to another user`.** The process is owned by another account, often root. Run the same command with `sudo`.
+
+## Development
+
+```sh
+go test ./...
+```
+
+The parsers are tested against real output saved from `netstat`, `ss`, `lsof` and `/proc`, which lives in [`internal/nuker/testdata`](internal/nuker/testdata). On every push, [GitHub Actions](.github/workflows/ci.yml) runs the tests on Windows, macOS and Linux.
+
+## License
+
+[MIT](LICENSE)
