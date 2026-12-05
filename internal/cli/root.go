@@ -37,7 +37,7 @@ func Run(args []string) {
 
 	if err != nil {
 		fmt.Printf("%s[ERROR]%s %v\n", colors.Red, colors.Reset, err)
-		fmt.Printf("Run 'nukeport --help' for usage.\n")
+		fmt.Printf("Run 'nuke --help' for usage.\n")
 		os.Exit(ExitUsage)
 	}
 
@@ -55,7 +55,7 @@ type options struct {
 }
 
 // parseArgs reads the command line (args[0] is the program name).
-// Flags may appear anywhere, so both 'nukeport -y port 80' and 'nukeport port 80 --yes' work.
+// Flags may appear anywhere, so both 'nuke -y port 80' and 'nuke port 80 --yes' work.
 // The rest must be exactly: port <number>.
 func parseArgs(args []string) (options, error) {
 	var opts options

@@ -61,7 +61,7 @@ func findLinuxListeners(port string) (pids []string, listening bool, err error) 
 	// lsof exits with 1 when nothing matches, so we decide based on what it printed.
 	output, lsofErr := exec.Command("lsof", "-i", fmt.Sprintf("tcp:%s", port), "-sTCP:LISTEN", "-t").Output()
 	if errors.Is(lsofErr, exec.ErrNotFound) {
-		return nil, false, errors.New("nukeport needs either 'ss' (iproute2) or 'lsof' installed to find processes on Linux")
+		return nil, false, errors.New("nuke needs either 'ss' (iproute2) or 'lsof' installed to find processes on Linux")
 	}
 
 	pids = parsePIDs(string(output))

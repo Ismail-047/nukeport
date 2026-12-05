@@ -23,7 +23,7 @@ func nukeMac(port string, assumeYes bool) Result {
 	// so we decide based on what it printed rather than on the error.
 	output, err := cmd.Output()
 	if errors.Is(err, exec.ErrNotFound) {
-		fmt.Printf("%s[ERROR]%s nukeport needs 'lsof' installed to find processes on macOS\n", colors.Red, colors.Reset)
+		fmt.Printf("%s[ERROR]%s nuke needs 'lsof' installed to find processes on macOS\n", colors.Red, colors.Reset)
 		return Failed
 	}
 

@@ -31,7 +31,7 @@ func TestParseArgs(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := parseArgs(append([]string{"nukeport"}, tt.args...))
+			got, err := parseArgs(append([]string{"nuke"}, tt.args...))
 
 			gotErr := ""
 			if err != nil {
