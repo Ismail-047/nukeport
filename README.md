@@ -18,17 +18,50 @@ $ nuke port 3000
 
 ## Installation
 
-You need [Go](https://go.dev/dl/) 1.25 or newer.
+One command, no Go needed.
+
+**macOS and Linux**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ixismail/nukeport/main/install.sh | sh
+```
+
+**Windows** (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/ixismail/nukeport/main/install.ps1 | iex
+```
+
+Then open a new terminal and run `nuke --help`.
+
+The installer:
+- downloads the right file for your system and processor (64-bit Intel/AMD or ARM) from the [latest release](https://github.com/ixismail/nukeport/releases/latest)
+- checks its SHA-256 checksum, and refuses to install anything that doesn't match
+- puts `nuke` in `/usr/local/bin` (or `~/.local/bin` if that isn't writable) on macOS and Linux, and in `%LOCALAPPDATA%\Programs\nuke` on Windows, which it adds to your `PATH`
+
+To install a specific version, set `NUKE_VERSION` first:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ixismail/nukeport/main/install.sh | NUKE_VERSION=v1.0.0 sh
+```
+
+```powershell
+$env:NUKE_VERSION = 'v1.0.0'; irm https://raw.githubusercontent.com/ixismail/nukeport/main/install.ps1 | iex
+```
+
+To choose the folder, set `NUKE_INSTALL_DIR` the same way.
+
+### Download manually
+
+Every [release](https://github.com/ixismail/nukeport/releases) has a ready-made file for Windows, macOS and Linux. Download the one for your system, unpack it, and put `nuke` (or `nuke.exe`) in a folder on your `PATH`.
+
+### With Go
 
 ```sh
 go install github.com/ixismail/nukeport/cmd/nuke@latest
 ```
 
-This puts `nuke` (or `nuke.exe` on Windows) in Go's bin folder. If your shell says `nuke: command not found`, add that folder to your `PATH`:
-
-```sh
-go env GOPATH   # the binary is in the "bin" folder inside this path
-```
+This puts `nuke` in the `bin` folder inside `go env GOPATH`.
 
 ### Build from source
 

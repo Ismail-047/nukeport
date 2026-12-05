@@ -4,13 +4,34 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"runtime/debug"
 	"strings"
 
 	"github.com/ixismail/nukeport/internal/colors"
 	"github.com/ixismail/nukeport/internal/nuker"
 )
 
-const Version = "1.0.0"
+// Version is set at build time by the release workflow (GoReleaser), for example:
+//
+//	go build -ldflags "-X github.com/ixismail/nukeport/internal/cli.Version=1.2.0" ./cmd/nuke
+//
+// When it isn't set, versionString falls back to what Go recorded in the binary.
+var Version = ""
+
+// versionString returns the version to show for 'nuke --version'
+func versionString() string {
+	if Version != "" {
+		return strings.TrimPrefix(Version, "v")
+	}
+
+	// 'go install github.com/ixismail/nukeport/cmd/nuke@v1.2.0' records v1.2.0 in the binary
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return strings.TrimPrefix(info.Main.Version, "v")
+	}
+
+	// A local 'go build' from a checkout
+	return "dev"
+}
 
 // Exit codes, so scripts can tell what happened
 const (
@@ -31,7 +52,7 @@ func Run(args []string) {
 	}
 
 	if opts.version {
-		fmt.Printf("%sNukeport%s version %s\n", colors.Cyan, colors.Reset, Version)
+		fmt.Printf("%sNukeport%s version %s\n", colors.Cyan, colors.Reset, versionString())
 		os.Exit(0)
 	}
 

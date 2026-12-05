@@ -75,6 +75,19 @@ jobs:
             exit 1
           fi
 
+  release-config:
+    name: Release config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Catch a broken .goreleaser.yaml on every push, not only when a release is tagged
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: check
+
   cross-build:
     name: Cross-build
     runs-on: ubuntu-latest

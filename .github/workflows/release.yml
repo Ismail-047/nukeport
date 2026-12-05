@@ -1,0 +1,36 @@
+name: Release
+
+# Publishes a GitHub Release with ready-made binaries whenever a version tag is pushed:
+#   git tag v1.0.0
+#   git push origin v1.0.0
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write # needed to create the release and upload its files
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # GoReleaser needs the full history to write the changelog
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      # Don't publish anything if the tests fail
+      - name: Test
+        run: go test -count=1 ./...
+
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

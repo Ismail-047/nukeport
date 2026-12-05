@@ -1,0 +1,59 @@
+# Builds the release files for every platform. Run by .github/workflows/release.yml
+# when a version tag (v1.2.3) is pushed. Try it locally with:
+#   goreleaser release --snapshot --clean
+version: 2
+
+project_name: nuke
+
+builds:
+  - id: nuke
+    main: ./cmd/nuke
+    binary: nuke
+    env:
+      - CGO_ENABLED=0 # fully static binaries that run without any system libraries
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/ixismail/nukeport/internal/cli.Version={{ .Version }}
+
+archives:
+  - id: nuke
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    # No version in the file name, so the install scripts can always download
+    # https://github.com/ixismail/nukeport/releases/latest/download/nuke_<os>_<arch>.<ext>
+    name_template: "nuke_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+
+release:
+  footer: |
+    ## Install
+
+    **macOS and Linux**
+    ```sh
+    curl -fsSL https://raw.githubusercontent.com/ixismail/nukeport/main/install.sh | sh
+    ```
+
+    **Windows (PowerShell)**
+    ```powershell
+    irm https://raw.githubusercontent.com/ixismail/nukeport/main/install.ps1 | iex
+    ```
+
+    Or download the file for your system below, unpack it, and put `nuke` on your `PATH`.

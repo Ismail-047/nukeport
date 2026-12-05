@@ -1,3 +1,6 @@
 # Saved command output used by the tests: keep it byte-for-byte, so the Windows netstat
 # fixture keeps its CRLF line endings and the Linux ones keep LF on every platform.
 internal/nuker/testdata/** -text
+
+# Shell scripts must keep LF line endings, or 'sh' fails on the stray carriage returns
+*.sh text eol=lf

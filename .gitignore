@@ -55,6 +55,7 @@ Thumbs.db
 # Folders
 tmp/
 bin/
+dist/
 
 # Documentation
 CodeWritingStyle.md
