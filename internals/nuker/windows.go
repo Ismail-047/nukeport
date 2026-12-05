@@ -31,17 +31,8 @@ func NukeWindows(port string) Result {
 		return cancelled()
 	}
 
-	// Kill the process using Windows 'taskkill'
-	killCmd := exec.Command("taskkill", "/F", "/PID", pid)
-	killErr := killCmd.Run()
-
-	if killErr != nil {
-		fmt.Printf("%s[ERROR]%s Failed to kill PID %s. You might need to run your terminal as Administrator.\n", colors.Red, colors.Reset, pid)
-		return Failed
-	}
-
-	fmt.Printf("%s[*]%s BOOM! Process %s nuked successfully.\n", colors.Green, colors.Reset, pid)
-	return Killed
+	// Ask the process to close first, and force it with 'taskkill /F' only if it doesn't
+	return stopWindowsPID(pid)
 }
 
 // findListeningPID returns the PID of the process LISTENING on exactly the given port,

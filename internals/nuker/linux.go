@@ -40,7 +40,8 @@ func NukeLinux(port string) Result {
 		return cancelled()
 	}
 
-	return killPIDs(pids)
+	// Ask the processes to stop first, and force-kill only the ones that don't
+	return stopPIDs(pids)
 }
 
 // findLinuxListeners returns the PIDs listening on the given TCP port.

@@ -39,29 +39,8 @@ func NukeMac(port string) Result {
 		return cancelled()
 	}
 
-	return killPIDs(pids)
-}
-
-// killPIDs sends 'kill -9' to each process on its own (used on macOS and Linux),
-// so one failure doesn't stop the others from being killed.
-// It returns Killed only if every process was killed.
-func killPIDs(pids []string) Result {
-	result := Killed
-
-	for _, pid := range pids {
-		killCmd := exec.Command("kill", "-9", pid)
-		killErr := killCmd.Run()
-
-		if killErr != nil {
-			fmt.Printf("%s[ERROR]%s Failed to kill PID %s. You may need sudo permissions.\n", colors.Red, colors.Reset, pid)
-			result = Failed
-			continue
-		}
-
-		fmt.Printf("%s[*]%s BOOM! Process %s nuked successfully.\n", colors.Green, colors.Reset, pid)
-	}
-
-	return result
+	// Ask the processes to stop first, and force-kill only the ones that don't
+	return stopPIDs(pids)
 }
 
 // parsePIDs turns 'lsof -t' output (one Process ID per line) into a list of unique PIDs.
