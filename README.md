@@ -7,14 +7,7 @@
 
 It's for the moment a dev server won't start because the port is taken (`EADDRINUSE`, "address already in use"). It works the same way on Windows, macOS and Linux, with no dependencies beyond tools the OS already ships.
 
-```console
-$ nuke port 3000
-[*] Target locked: Port 3000
-[*] OS Detected: 🐧 Linux
-[?] Found Process ID 48211 holding port 3000. Kill it? [y/N]: y
-[*] Asked to shut down, waiting up to 3s...
-[*] BOOM! Process 48211 shut down cleanly.
-```
+![Demo: starting a dev server fails because port 8080 is taken; "nuke port 8080" finds the process, asks for confirmation, and shuts it down cleanly; the dev server then starts.](docs/demo.gif)
 
 ## Installation
 
