@@ -1,0 +1,6 @@
+# Every issue must use a form, so reports arrive with the details needed to act on them
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/ixismail/nukeport/security/advisories/new
+    about: Please report security problems privately, not in a public issue.

@@ -150,6 +150,10 @@ go test ./...
 
 The parsers are tested against real output saved from `netstat`, `ss`, `lsof` and `/proc`, which lives in [`internal/nuker/testdata`](internal/nuker/testdata). On every push, [GitHub Actions](.github/workflows/ci.yml) runs the tests on Windows, macOS and Linux.
 
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the steps, and open an [issue](https://github.com/ixismail/nukeport/issues/new/choose) before starting on anything big. Report security problems privately, as [SECURITY.md](SECURITY.md) explains.
+
 ## License
 
 [MIT](LICENSE)

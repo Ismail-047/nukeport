@@ -1,0 +1,94 @@
+name: Bug report
+description: Nukeport did something wrong, or didn't do what it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Found a **security** problem? Please don't file it here; follow [SECURITY.md](https://github.com/ixismail/nukeport/blob/main/SECURITY.md) instead.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+      placeholder: I ran `nuke port 3000` while a Node server was running, and it said no process was found.
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and full output
+      description: The exact command you ran, and everything Nukeport printed.
+      render: shell
+      placeholder: |
+        $ nuke port 3000
+        [*] Target locked: Port 3000
+        ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version
+      placeholder: Windows 11 24H2, macOS 15.2, Ubuntu 24.04, ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Nukeport version
+      description: The output of `nuke --version`.
+      placeholder: Nukeport version 1.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - One-line installer (install.sh / install.ps1)
+        - Downloaded from the releases page
+        - go install
+        - Built from source
+    validations:
+      required: true
+
+  - type: textarea
+    id: tool-output
+    attributes:
+      label: What the system reports for the port (very helpful)
+      description: |
+        Most bugs come from tool output we haven't seen before. Run the command for your system, replacing 3000 with your port, and paste the result:
+        - **Windows:** `netstat -ano | findstr :3000`
+        - **macOS:** `lsof -i tcp:3000 -sTCP:LISTEN`
+        - **Linux:** `ss -ltnp | grep :3000`
+
+        Remove anything you consider private, such as remote IP addresses.
+      render: shell
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues, and this hasn't been reported yet.
+          required: true
+        - label: I'm using the latest release.
+          required: true

@@ -1,0 +1,13 @@
+# Opens a pull request when a GitHub Action used in .github/workflows has a new version.
+# Nukeport has no Go dependencies, so only the actions need watching.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci # titles like "ci: bump actions/checkout ...", which pass the PR title check
+    groups:
+      actions:
+        patterns: ["*"] # one pull request for all updates, not one each
