@@ -71,6 +71,8 @@ nuke port <port> [--yes]
 nuke --help | --version
 ```
 
+Use a port from 1 through 65535. Leading zeroes are ignored.
+
 | Flag | What it does |
 |---|---|
 | `-y`, `--yes` | Don't ask for confirmation. Use this in scripts. |

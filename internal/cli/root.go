@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"runtime/debug"
+	"strconv"
 	"strings"
 
 	"github.com/ixismail/nukeport/internal/colors"
@@ -117,7 +118,11 @@ func parseArgs(args []string) (options, error) {
 		return opts, errors.New("Too many arguments: only one port can be nuked at a time.")
 	}
 
-	opts.port = positional[1]
+	port, err := strconv.Atoi(positional[1])
+	if err != nil || port < 1 || port > 65535 {
+		return opts, fmt.Errorf("Invalid port %q: use a number from 1 to 65535.", positional[1])
+	}
+	opts.port = strconv.Itoa(port)
 	return opts, nil
 }
 

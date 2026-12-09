@@ -14,6 +14,12 @@ func TestParseArgs(t *testing.T) {
 		wantErr string
 	}{
 		{"port only", []string{"port", "80"}, options{port: "80"}, ""},
+		{"minimum port", []string{"port", "1"}, options{port: "1"}, ""},
+		{"maximum port", []string{"port", "65535"}, options{port: "65535"}, ""},
+		{"leading zeroes", []string{"port", "03000"}, options{port: "3000"}, ""},
+		{"non-numeric port", []string{"port", "abc"}, options{}, `Invalid port "abc": use a number from 1 to 65535.`},
+		{"zero port", []string{"port", "0"}, options{}, `Invalid port "0": use a number from 1 to 65535.`},
+		{"port above the limit", []string{"port", "65536"}, options{}, `Invalid port "65536": use a number from 1 to 65535.`},
 		{"--yes after the port", []string{"port", "80", "--yes"}, options{port: "80", yes: true}, ""},
 		{"-y after the port", []string{"port", "80", "-y"}, options{port: "80", yes: true}, ""},
 		{"-y before the command", []string{"-y", "port", "80"}, options{port: "80", yes: true}, ""},
