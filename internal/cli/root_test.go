@@ -1,10 +1,29 @@
 package cli
 
 import (
+	"os"
+	"os/exec"
+	"strings"
 	"testing"
 
 	"github.com/ixismail/nukeport/internal/nuker"
 )
+
+func TestPipedHelpHasNoColor(t *testing.T) {
+	if os.Getenv("NUKEPORT_TEST_HELP") == "1" {
+		Run([]string{"nuke", "--help"})
+	}
+
+	cmd := exec.Command(os.Args[0], "-test.run=^TestPipedHelpHasNoColor$")
+	cmd.Env = append(os.Environ(), "NUKEPORT_TEST_HELP=1", "NO_COLOR=")
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if text := string(out); !strings.Contains(text, "USAGE:") || strings.Contains(text, "\x1b[") {
+		t.Fatalf("expected plain help on piped stdout, got %q", text)
+	}
+}
 
 func TestParseArgs(t *testing.T) {
 	tests := []struct {

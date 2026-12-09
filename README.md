@@ -79,6 +79,8 @@ nuke --help | --version
 
 Flags can go anywhere: `nuke port 3000 --yes` and `nuke -y port 3000` both work.
 
+Output is plain text when piped or redirected, or when `NO_COLOR` is non-empty.
+
 ### Examples
 
 Free port 3000, with a confirmation prompt:
